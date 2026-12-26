@@ -14,9 +14,9 @@ Repository: https://github.com/Acceleratorer/Stanford-RNA-3D-Folding-Part-2 (mai
 | Default 10 candidates, 512 chunk, 128 overlap, seed 42, checkpoint name | Same notebook source constants, main | verified in source |
 | Template bank train + validation; length ratio .3; top 30; identity denominator query length | Same notebook `main`, `find_similar_sequences_detailed`, `tbm_phase`, `process_labels` | verified in source |
 | Adaptive constraints 5.95 Å, 10.2 Å, strength formula, Kabsch SVD | Same notebook `adaptive_rna_constraints`, `kabsch_align` | verified in source |
-| Handup five slots, default thresholds .78/.65/.50 | `[0.420]stanford-rna-3d-folding-2-handup-finish.ipynb`, blob `46c96731346a9a668431e42e487a8b7491839444`, constants | verified in source |
-| Rescue v5 five slots, thresholds .83/.70/.45, support-mask-aware consensus/patchwork | `[0.421]stanford-rna-3d-folding-2-conservative-rescue-v5.ipynb`, blob `eeb056755b77e198145f93a47e891b2046db9377`, source and notebook notes | verified at source/feature level; no measured isolated contribution |
-| Reference defaults overlap 64, five slots | `[ref]stanford-rna-3d-folding-part-2-protenix-tbm.ipynb`, blob `1cfc59cbf2d2abd55ce77921f781f97a77f40e12` | verified in source |
+| Handup five slots, default thresholds .78/.65/.50 | ``notebooks/handup-0.420.ipynb``, blob `46c96731346a9a668431e42e487a8b7491839444`, constants | verified in source |
+| Rescue v5 five slots, thresholds .83/.70/.45, support-mask-aware consensus/patchwork | ``notebooks/conservative-rescue-0.421.ipynb``, blob `eeb056755b77e198145f93a47e891b2046db9377`, source and notebook notes | verified at source/feature level; no measured isolated contribution |
+| Reference defaults overlap 64, five slots | ``notebooks/reference-protenix-tbm.ipynb``, blob `1cfc59cbf2d2abd55ce77921f781f97a77f40e12` | verified in source |
 | Strict port and importfix carry matching Papermill metadata and matching printed output excerpts | blobs `a1f2bc55118d4f803d1f9a40ae8858375ca9ccaf`, `412c16c3714149ef831905511dcd39b68bdf5e8b` | observed; no independent execution inferred |
 | 0.448, 0.421, 0.420 as official scores | filenames; older README had inconsistent badge and Result | repo-reported labels only; not verified as official score |
 | Rank 83, final team count, top 5% | user discussion; no official team-specific receipt supplied | user-reported / ambiguous; not asserted as final rank |

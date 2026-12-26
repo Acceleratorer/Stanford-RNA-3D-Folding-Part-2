@@ -4,24 +4,38 @@
 \IfFontExistsTF{NewCM10-Regular.otf}{\setmainfont{NewCM10-Regular.otf}[BoldFont=NewCM10-Bold.otf,ItalicFont=NewCM10-Italic.otf,BoldItalicFont=NewCM10-BoldItalic.otf]}{\setmainfont{Noto Serif}}
 \setmathfont{NewCMMath-Regular.otf}
 \IfFontExistsTF{DejaVu Sans Mono}{\setmonofont{DejaVu Sans Mono}[Scale=0.78]}{\setmonofont{Consolas}[Scale=0.78]}
-\usepackage{graphicx,booktabs,tabularx,array,caption,enumitem,indentfirst,titlesec,float,tikz,url}
-\usetikzlibrary{arrows.meta,positioning}
+\usepackage{graphicx,booktabs,tabularx,array,caption,enumitem,indentfirst,titlesec,float,tikz,url,xcolor,fancyhdr,microtype}
+\usetikzlibrary{arrows.meta,positioning,shadows.blur}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
+\definecolor{UITBlue}{HTML}{1F5A85}
+\definecolor{UITGold}{HTML}{D58A45}
+\definecolor{UITPale}{HTML}{F3F7FA}
+\definecolor{UITInk}{HTML}{233746}
+\definecolor{UITMuted}{HTML}{5E6E79}
 \setlength{\parindent}{1.4em}
 \setlength{\parskip}{0pt}
 \linespread{1.10}
-\titleformat{\section}{\normalfont\bfseries\fontsize{12}{15}\selectfont}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\normalfont\bfseries\fontsize{11}{14}\selectfont}{\thesubsection}{0.5em}{}
+\titleformat{\section}{\color{UITBlue}\normalfont\bfseries\fontsize{12}{15}\selectfont}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\color{UITInk}\normalfont\bfseries\fontsize{11}{14}\selectfont}{\thesubsection}{0.5em}{}
 \titlespacing*{\section}{0pt}{11pt}{3pt}
 \titlespacing*{\subsection}{0pt}{8pt}{3pt}
-\captionsetup{font=small,labelfont=normalfont,skip=5pt}
+\captionsetup{font=small,labelfont={color=UITBlue,bf},textfont={color=UITInk},skip=5pt}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
 \renewcommand{\refname}{Tài liệu tham khảo}
 \setlist{nosep,leftmargin=1.5em}
 \setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.08}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{UITMuted}CS116 · Stanford RNA 3D Folding Part 2}
+\fancyhead[R]{\footnotesize\color{UITMuted}\thepage}
+\fancyfoot[C]{}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{UITBlue}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{\pagestyle{fancy}}
 \graphicspath{{figures/}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\angstrom}{\text{\AA}}
-\newcommand{\draftnote}{\textit{Bản thử nghiệm trình bày --- chưa dùng làm bản nộp chính thức.}}
+\newcommand{\draftnote}{\color{UITMuted}\textit{Bản kiểm chứng học thuật; các claim leaderboard vẫn chờ receipt chính thức.}}

@@ -37,6 +37,7 @@ Phân vị 25\% & 56 & Phân vị 75\% & 248,25\\\bottomrule
 \end{tabular}\caption{Thống kê tập đầu vào quan sát trong log ngày 12/03/2026.}\label{tab:length}
 \end{table}
 \begin{figure}[H]\centering\includegraphics[width=.76\linewidth]{length_distribution.pdf}\caption{Histogram độ dài 28 target; trục hoành logarithm. Nguồn: log notebook 0.448.}\label{fig:length}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{routing_scatter.pdf}\caption{Quan hệ giữa độ dài chuỗi và số slot TBM. Màu biểu diễn số slot còn yêu cầu từ Protenix; hai target dài nhất được gắn nhãn.}\label{fig:routing-scatter}\end{figure}
 Phân bố lệch phải rõ rệt: trung bình cao gần bốn lần trung vị. Hai target 9MME (4.640 nt) và 9ZCC (1.460 nt) chiếm 6.100/9.762 nucleotide, tương đương 62,49\% tổng độ dài. Điều này giải thích động lực kỹ thuật của chunking, nhưng chưa chứng minh rằng chia đoạn làm tăng độ chính xác. Chưa có CSV đầy đủ để tính thành phần nucleotide của tất cả các split.
 \subsection{Chất lượng tọa độ và phân tích hình học}
 Để tạo ví dụ định lượng từ dữ liệu thực sự quan sát được, trích 20 dòng đầu của target 8ZNQ từ phần in \code{head(20)} trong notebook. Đây là 20/30 residue của ứng viên thứ nhất, không phải cấu trúc native hoặc toàn bộ target. Hình~\ref{fig:excerpt} biểu diễn đường nối C1$'$ và ma trận khoảng cách của chính đoạn trích này.

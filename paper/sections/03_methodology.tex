@@ -2,12 +2,12 @@
 \subsection{Tổng quan kiến trúc}
 Hình~\ref{fig:pipeline} mô tả luồng thực thi của notebook 0.448, không ghép những cải tiến chỉ có trong biến thể khác. Ngân hàng cấu trúc được xây dựng trước, sau đó TBM thực hiện tìm kiếm và chuyển giao tọa độ. Nếu số ứng viên từ mẫu chưa đủ ngân sách nội bộ, các chuỗi được đưa vào hàng đợi Protenix. Mô hình học sâu chỉ được khởi tạo một lần cho hàng đợi. Các dự đoán được tổng hợp theo thứ tự TBM trước, Protenix sau; nếu vẫn thiếu, bộ sinh hình học dự phòng được gọi.
 \begin{figure}[H]\centering
-\begin{tikzpicture}[node distance=7mm and 12mm,box/.style={draw=black!65,rounded corners=1.5pt,align=center,font=\small,minimum height=9mm,text width=43mm,fill=black!3},arr/.style={-{Stealth[length=2mm]},thick,draw=black!70}]
-\node[box] (input) {Trình tự RNA\\test};
-\node[box,right=of input] (bank) {Train + validation\\ngân hàng cấu trúc};
+\begin{tikzpicture}[node distance=7mm and 12mm,box/.style={draw=UITBlue!75,rounded corners=2pt,align=center,font=\small,minimum height=9mm,text width=43mm,fill=UITPale,drop shadow={opacity=.10}},source/.style={box,draw=UITGold!85,fill=yellow!8},arr/.style={-{Stealth[length=2mm]},thick,draw=UITBlue!80}]
+\node[source] (input) {Trình tự RNA\\test};
+\node[source,right=of input] (bank) {Train + validation\\ngân hàng cấu trúc};
 \node[box,below=of input] (retrieval) {Căn chỉnh trình tự\\lọc và xếp hạng mẫu};
 \node[box,below=of retrieval] (tbm) {TBM: chuyển tọa độ\\và hiệu chỉnh hình học};
-\node[box,right=of tbm] (ptx) {Protenix: phần còn thiếu\\chunking và Kabsch};
+\node[source,right=of tbm] (ptx) {Protenix: phần còn thiếu\\chunking và Kabsch};
 \node[box,below=of tbm] (merge) {Ghép TBM + Protenix\\bổ sung de novo nếu thiếu};
 \node[box,below=of merge] (out) {CSV: 10 ứng viên nội bộ\\(log: 33 cột)};
 \draw[arr] (input)--(retrieval);\draw[arr] (bank.south) |- (retrieval.east);\draw[arr] (retrieval)--(tbm);\draw[arr] (tbm)--node[above,font=\scriptsize]{thiếu slot}(ptx);\draw[arr] (tbm)--(merge);\draw[arr] (ptx.south)|-(merge.east);\draw[arr] (merge)--(out);

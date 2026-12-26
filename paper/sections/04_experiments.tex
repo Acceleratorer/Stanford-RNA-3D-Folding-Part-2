@@ -4,6 +4,7 @@ Báo cáo sử dụng log và metadata Papermill lưu trong notebook 0.448. Meta
 
 Ngân hàng mẫu trong log gồm 5.744 trình tự và 5.744 cấu trúc. Giai đoạn TBM hoàn thành trong 644,2 giây; 8 target đủ 10 slot từ template, còn 20 target cần bổ sung từ Protenix. Hàng đợi suy luận được mở rộng thành 34 task, bao gồm các chunk của chuỗi dài. Log tiến độ cho biết 34/34 task đã được xử lý, với thời lượng progress bar 1 giờ 40 phút 20 giây. Con số task hoàn thành không tự chứng minh mọi dự đoán chính xác.
 \begin{figure}[H]\centering\includegraphics[width=.94\linewidth]{routing.pdf}\caption{Số slot TBM và slot yêu cầu từ Protenix cho từng target, sắp theo độ dài tăng dần; đây là phân bổ yêu cầu, không phải điểm chất lượng.}\label{fig:routing}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.78\linewidth]{slot_mix.pdf}\caption{Tổng hợp nguồn tạo ứng viên trong 280 slot nội bộ quan sát được. Tỷ lệ này mô tả routing, không phải tỷ lệ chính xác dự đoán.}\label{fig:slot-mix}\end{figure}
 Tổng cộng 143/280 slot (51,07\%) được cung cấp từ TBM và 137/280 slot (48,93\%) được yêu cầu từ Protenix. Việc 8/28 target không cần nhánh học sâu trong cấu hình này là quan sát về phân bổ suy luận, không phải so sánh thời gian với Protenix-only. Ví dụ, target 9MME có 4.640 nucleotide nhưng vẫn có bốn ứng viên từ template, trong khi target 9J09 có 214 nucleotide chỉ có một ứng viên. Độ dài không phải yếu tố duy nhất quyết định routing.
 \subsection{So sánh các phiên bản}
 \begin{table}[H]\centering\small
