@@ -20,4 +20,4 @@ Generate the figures from the transcribed run evidence with `python scripts/gene
 - `figures/` contains generated vector plots and structure illustrations.
 - `evidence/` contains the claim ledger and transcribed run tables.
 - `CS116_Stanford_RNA_3D_Folding.pdf` is the compiled report.
-- `HANDOFF.md` records unresolved evidence required before an official submission.
+
