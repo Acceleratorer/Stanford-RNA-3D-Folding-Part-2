@@ -19,5 +19,5 @@ Generate the figures from the transcribed run evidence with `python scripts/gene
 - `sections/` contains the abstract and five scientific sections.
 - `figures/` contains generated vector plots and structure illustrations.
 - `evidence/` contains the claim ledger and transcribed run tables.
-- `CS116_Stanford_RNA_3D_Folding.pdf` is the compiled report.
+- `CS116_Stanford_RNA_3D_Folding_VI.pdf` and `CS116_Stanford_RNA_3D_Folding_EN.pdf` are the Vietnamese and English compiled reports.
 

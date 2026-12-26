@@ -10,7 +10,7 @@ A reproducible notebook collection and CS116 scientific report for a hybrid RNA 
 - `notebooks/strict-port-0.448*.ipynb` contains environment-compatibility ports.
 - `notebooks/handup-0.420.ipynb` and `notebooks/conservative-rescue-0.421.ipynb` preserve alternative routing experiments.
 - `notebooks/reference-protenix-tbm.ipynb` is the upstream reference artifact used for comparison.
-- `paper/CS116_Stanford_RNA_3D_Folding.pdf` is the polished report PDF.
+- `paper/CS116_Stanford_RNA_3D_Folding_VI.pdf` and `paper/CS116_Stanford_RNA_3D_Folding_EN.pdf` are the Vietnamese and English report PDFs.
 - `paper/` contains editable XeLaTeX source, evidence tables, generated vector figures and the figure-generation script.
 
 ## Evidence status
