@@ -1,0 +1,5 @@
+$pdf_mode = 5;
+$out_dir = 'build';
+if ($^O ne 'MSWin32' && system('command -v bibtex >/dev/null 2>&1') != 0) {
+    $bibtex = 'bibtex8 %O %B';
+}

@@ -1,0 +1,52 @@
+\section{Phát biểu bài toán và phân tích dữ liệu}
+\subsection{Giới thiệu bộ dữ liệu}
+Gọi $s=(s_1,\ldots,s_L)$ là trình tự RNA có $L$ nucleotide. Với mỗi target, đầu ra chính thức gồm năm cấu trúc dự đoán $\widehat X^{(k)}\in\mathbb R^{L\times3}$, $k=1,\ldots,5$, trong đó mỗi hàng biểu diễn tọa độ nguyên tử C1$'$ tương ứng với một residue \cite{kaggle}. Đây là biểu diễn rút gọn, không phải cấu trúc đầy đủ của mọi nguyên tử trong RNA.
+
+Notebook được gắn nhãn 0.448 đọc năm tệp CSV, được liệt kê trong Bảng~\ref{tab:schema}. Hai tập cấu trúc train và validation được ghép để tạo ngân hàng mẫu cho dự đoán test. Các số liệu dưới đây lấy từ log của một lần chạy lưu trong notebook, không phải thống kê của toàn bộ tập kiểm tra ẩn cuối cuộc thi.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+Tệp & Vai trò trong notebook \\ \midrule
+\code{train\_sequences.csv} & Trình tự tham chiếu, khóa \code{target\_id}, trường \code{sequence}.\\
+\code{train\_labels.csv} & Tọa độ của cấu trúc tham chiếu.\\
+\code{validation\_sequences.csv} & Trình tự bổ sung vào ngân hàng mẫu khi suy luận test.\\
+\code{validation\_labels.csv} & Tọa độ cấu trúc bổ sung.\\
+\code{test\_sequences.csv} & Trình tự cần dự đoán.\\\bottomrule
+\end{tabularx}\caption{Các tệp dữ liệu được đọc trong notebook 0.448.}\label{tab:schema}
+\end{table}
+\subsection{Chỉ số đánh giá}
+TM-score đánh giá độ tương đồng cấu trúc sau căn chỉnh. Dạng tổng quát của hàm mục tiêu, theo mô tả của cuộc thi \cite{kaggle}, là
+\begin{equation}
+\mathrm{TM}(X,Y)=\max\left[\frac{1}{L_{\mathrm{ref}}}\sum_{i=1}^{L_{\mathrm{align}}}\frac{1}{1+(d_i/d_0)^2}\right],
+\end{equation}
+trong đó $L_{\mathrm{ref}}$ là độ dài tham chiếu, $L_{\mathrm{align}}$ là số residue được căn chỉnh, $d_i$ là khoảng cách sau căn chỉnh và $d_0$ là hệ số chuẩn hóa phụ thuộc độ dài. Cuộc thi yêu cầu residue tương ứng đúng số thứ tự khi chấm. Không sử dụng công thức chuẩn hóa dành riêng cho protein để thay thế evaluator RNA. US-align \cite{usalign} là cơ sở tham khảo cho bài toán căn chỉnh cấu trúc; cấu hình chính xác của evaluator phải được giữ nguyên khi tái lập điểm.
+
+Về mặt khái niệm, best-of-five chọn cấu trúc tốt nhất trong các dự đoán cho một target rồi lấy trung bình trên tập đích:
+\begin{equation}
+S\simeq \frac{1}{N}\sum_{j=1}^{N}\max_{1\leq k\leq5}\mathrm{TM}(\widehat X_j^{(k)},Y_j).
+\end{equation}
+Biểu thức này minh họa mục tiêu khi mỗi target có một cấu trúc tham chiếu; trường hợp nhiều cấu dạng, hoán vị chuỗi và residue thiếu phải theo evaluator chính thức. RMSD sau căn chỉnh cứng là độ đo phụ để kiểm tra hình học, không đồng nhất với TM-score.
+\subsection{Phân bố độ dài chuỗi RNA}
+Từ log của notebook 0.448, trích được độ dài của đủ 28 target và số slot dự đoán từ template. Tổng độ dài là 9.762 nucleotide, khớp số dòng CSV được báo cáo ở cuối lần chạy. Bảng~\ref{tab:length} và Hình~\ref{fig:length} được tính trực tiếp từ 28 giá trị này, không sử dụng dữ liệu mô phỏng.
+\begin{table}[H]\centering\small
+\begin{tabular}{lr@{\qquad}lr}\toprule
+Thống kê & Giá trị & Thống kê & Giá trị\\\midrule
+Số target & 28 & Tổng nucleotide & 9.762\\
+Nhỏ nhất & 19 & Lớn nhất & 4.640\\
+Trung vị & 91 & Trung bình & 348,64\\
+Phân vị 25\% & 56 & Phân vị 75\% & 248,25\\\bottomrule
+\end{tabular}\caption{Thống kê tập đầu vào quan sát trong log ngày 12/03/2026.}\label{tab:length}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.76\linewidth]{length_distribution.pdf}\caption{Histogram độ dài 28 target; trục hoành logarithm. Nguồn: log notebook 0.448.}\label{fig:length}\end{figure}
+Phân bố lệch phải rõ rệt: trung bình cao gần bốn lần trung vị. Hai target 9MME (4.640 nt) và 9ZCC (1.460 nt) chiếm 6.100/9.762 nucleotide, tương đương 62,49\% tổng độ dài. Điều này giải thích động lực kỹ thuật của chunking, nhưng chưa chứng minh rằng chia đoạn làm tăng độ chính xác. Chưa có CSV đầy đủ để tính thành phần nucleotide của tất cả các split.
+\subsection{Chất lượng tọa độ và phân tích hình học}
+Để tạo ví dụ định lượng từ dữ liệu thực sự quan sát được, trích 20 dòng đầu của target 8ZNQ từ phần in \code{head(20)} trong notebook. Đây là 20/30 residue của ứng viên thứ nhất, không phải cấu trúc native hoặc toàn bộ target. Hình~\ref{fig:excerpt} biểu diễn đường nối C1$'$ và ma trận khoảng cách của chính đoạn trích này.
+\begin{equation}
+D_{ij}=\lVert \widehat x_i-\widehat x_j\rVert_2.
+\end{equation}
+\begin{figure}[H]\centering
+\includegraphics[width=.49\linewidth]{backbone_excerpt.pdf}\hfill\includegraphics[width=.49\linewidth]{distance_matrix.pdf}
+\caption{Trái: đường nối tọa độ C1$'$ của residue 1--20, target 8ZNQ; phải: ma trận khoảng cách tương ứng. Nguồn: đầu ra lưu trong notebook 0.448, ứng viên 1. Không phải ground truth.}\label{fig:excerpt}
+\end{figure}
+Ma trận $D$ bất biến với phép quay và tịnh tiến của toàn bộ cấu trúc, nên hữu ích để quan sát các vị trí gần nhau trong không gian dù xa nhau về chỉ số trình tự. Đường chéo bằng không theo định nghĩa. Tuy nhiên, không có tọa độ thực nghiệm tương ứng thì không thể kết luận ứng viên này gấp cuộn chính xác. Một phần chuỗi cũng không đủ để kiểm tra cấu trúc toàn cục hoặc tương tác giữa các chain.
+\subsection{Tiền xử lý và nguy cơ rò rỉ dữ liệu}
+Hàm \code{process\_labels} tách phần prefix của ID bằng dấu gạch dưới cuối cùng, sắp xếp theo \code{resid} và lấy ba cột tọa độ đầu. Quy trình giả định hàng tọa độ có thể ánh xạ theo residue; cần kiểm tra residue bị thiếu, ID trùng, giá trị sentinel và sự khớp chiều dài trước khi chuyển giao mẫu. Việc ghép train với validation là thiết kế cho suy luận test, không phải bằng chứng đánh giá validation độc lập. Khi đánh giá trên validation, phải loại chính target và các cấu trúc không được phép khỏi ngân hàng mẫu; không được sử dụng cùng dữ liệu để vừa tối ưu ngưỡng vừa báo cáo điểm kiểm tra độc lập.

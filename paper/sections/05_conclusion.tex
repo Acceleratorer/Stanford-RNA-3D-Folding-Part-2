@@ -1,0 +1,9 @@
+\section{Kết luận}
+\subsection{Ưu điểm của phương pháp}
+Hệ thống khai thác hai nguồn thông tin khác nhau: cấu trúc tham chiếu và mô hình học sâu đã huấn luyện trước. TBM tận dụng tương đồng trình tự, trong khi Protenix bổ sung những ứng viên còn thiếu. Kabsch và các quy tắc hình học giúp tổ chức việc ghép đoạn và hiệu chỉnh tọa độ. Log quan sát được xác nhận pipeline đã thực hiện cả hai nhánh trên một tập 28 target và xuất CSV nội bộ với số dòng khớp tổng độ dài chuỗi. Các kết quả này là bằng chứng vận hành, không thay thế phép đo độ chính xác.
+\subsection{Hạn chế và sai sót}
+Ngân hàng template có thể thiên lệch về các họ RNA đã biết. Việc trộn train và validation làm mất tính độc lập nếu chính validation được dùng để đánh giá. Các heuristic chuyển giao và refinement không mô tả đầy đủ vật lý phân tử. Chunking có thể làm mất tương tác dài hạn. Bản 0.448 lưu 10 ứng viên trong khi yêu cầu cuộc thi là năm; cần truy vết bước chuyển đổi hoặc file nộp chính thức. Chưa có dữ liệu CSV đầy đủ, native coordinates, biên nhận leaderboard hoặc ablation có kiểm soát để kết luận về generalization hay hiệu quả của từng cải tiến.
+\subsection{Bài học và hướng phát triển}
+Dự án cho thấy giá trị của việc kết nối EDA, tiền xử lý dữ liệu, phương pháp dự đoán và triển khai. Phân tích phân bố độ dài giúp nhận diện trường hợp cần xử lý riêng; xác định metric trước khi thiết kế đầu ra giúp giảm sai lệch giữa pipeline nội bộ và hệ thống chấm. Hướng phát triển hợp lý là xây dựng validation không rò rỉ dữ liệu, thống nhất ngân sách ứng viên, kiểm tra ánh xạ C1$'$ và thực hiện ablation trên cùng tập mục tiêu. Việc lưu cấu hình và bằng chứng theo từng phiên bản quan trọng không kém việc tăng độ phức tạp của hệ thống.
+
+Báo cáo là bản thử nghiệm LaTeX phục vụ đối chiếu bố cục và nội dung với mẫu CS116. Thông tin tác giả, giảng viên hướng dẫn và kết quả xếp hạng cần được xác nhận trước khi sử dụng làm bản nộp.

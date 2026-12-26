@@ -1,0 +1,28 @@
+\section{Kết quả thực nghiệm}
+\subsection{Thiết lập và bằng chứng lần chạy}
+Báo cáo sử dụng log và metadata Papermill lưu trong notebook 0.448. Metadata ghi thời gian bắt đầu 10:18:09 và kết thúc 12:11:45 ngày 12/03/2026 (UTC), tổng thời lượng 6.815,85 giây, không ghi exception. Notebook có metadata Python 3.12.12, cấu hình Kaggle GPU và internet tắt. Log cài thư viện cho thấy Biopython 1.86, Biotite 1.6.0 và RDKit 2025.9.5. Chưa xác minh loại GPU cụ thể. Các thông tin này mô tả một phiên thực thi đã lưu, không phải một lần tái chạy độc lập trong quá trình viết báo cáo.
+
+Ngân hàng mẫu trong log gồm 5.744 trình tự và 5.744 cấu trúc. Giai đoạn TBM hoàn thành trong 644,2 giây; 8 target đủ 10 slot từ template, còn 20 target cần bổ sung từ Protenix. Hàng đợi suy luận được mở rộng thành 34 task, bao gồm các chunk của chuỗi dài. Log tiến độ cho biết 34/34 task đã được xử lý, với thời lượng progress bar 1 giờ 40 phút 20 giây. Con số task hoàn thành không tự chứng minh mọi dự đoán chính xác.
+\begin{figure}[H]\centering\includegraphics[width=.94\linewidth]{routing.pdf}\caption{Số slot TBM và slot yêu cầu từ Protenix cho từng target, sắp theo độ dài tăng dần; đây là phân bổ yêu cầu, không phải điểm chất lượng.}\label{fig:routing}\end{figure}
+Tổng cộng 143/280 slot (51,07\%) được cung cấp từ TBM và 137/280 slot (48,93\%) được yêu cầu từ Protenix. Việc 8/28 target không cần nhánh học sâu trong cấu hình này là quan sát về phân bổ suy luận, không phải so sánh thời gian với Protenix-only. Ví dụ, target 9MME có 4.640 nucleotide nhưng vẫn có bốn ứng viên từ template, trong khi target 9J09 có 214 nucleotide chỉ có một ứng viên. Độ dài không phải yếu tố duy nhất quyết định routing.
+\subsection{So sánh các phiên bản}
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}Xlrr@{}}\toprule
+Phiên bản & Nhãn repo & Public LB & Private LB\\\midrule
+TBM + Protenix & 0.448 & -- & --\\
+Handup Hybrid & 0.420 & -- & --\\
+Conservative Rescue v5 & 0.421 & -- & --\\
+Strict port / importfix & -- & -- & --\\\bottomrule
+\end{tabularx}\caption{Các giá trị ghi trên tên artifact, chưa phải điểm leaderboard được kiểm chứng. Dấu -- chỉ thông tin chưa có bằng chứng.}\label{tab:scores}
+\end{table}
+README của repository trong lần review trước ghi badge Public LB là 0.448 nhưng mục Result ghi 0.421. Hai con số không đủ để xác định submission nào là kết quả cuối cùng. Không suy ra chênh lệch hiệu năng từ bảng khi chưa xác định rõ split, thời điểm, file nộp và metric. Các notebook port có cùng metadata Papermill và phần in output như notebook 0.448; không được xem đây là ba lần chạy độc lập.
+
+Một bất nhất có ý nghĩa đối với tái lập là CSV lưu trong log 0.448 có 33 cột, tương ứng ba cột định danh và 30 cột tọa độ của 10 ứng viên. Mô tả chính thức cuộc thi yêu cầu năm cấu trúc, tương ứng 18 cột. Source 0.448 thật sự xây danh sách cột đến \code{N\_SAMPLE=10}. Do chưa có file submission đã được chấm, báo cáo không kết luận rằng CSV 33 cột này được chấp nhận hoặc bị từ chối. Cần tìm bước xuất năm ứng viên, nếu có, và đối chiếu bằng receipt.
+\subsection{Phân tích sai số và kế hoạch đánh giá độc lập}
+Để kiểm chứng vai trò của các thành phần, một thiết kế hợp lý là cố định tập target và ngân sách năm ứng viên, dùng template bank chỉ chứa dữ liệu tham chiếu hợp lệ, sau đó đánh giá TBM-only, Protenix-only và hybrid. Tiếp theo, thay đổi riêng từng thành phần như geometric refinement hoặc candidate selection. Mỗi run phải dùng cùng evaluator và tập mục tiêu. Độ tương đồng trình tự, độ dài, nhánh routing và runtime là các biến phân tầng hữu ích. Đây là thiết kế đề xuất, chưa được thực hiện trong bản báo cáo thử này.
+
+Cần tránh sử dụng ground truth để chọn ứng viên khi suy luận; best-of-five là cách chấm của evaluator, không phải selector có thể biết trước cấu trúc đúng. Cũng cần tách việc đo RMSD giữa hai ứng viên (độ đa dạng) khỏi RMSD với native (sai số). Một bộ ứng viên rất khác nhau không nhất thiết có TM-score tốt. Với các chuỗi dài, cần kiểm tra sai số toàn cục, vùng chồng lấn và khoảng cách giữa các chain, thay vì chỉ kiểm tra tọa độ hữu hạn hoặc đúng shape.
+\subsection{Triển khai và khả năng tái lập}
+Pipeline được tổ chức dưới dạng Kaggle notebook batch inference. Source có các biến đường dẫn cho CSV, thư mục code Protenix, checkpoint và đầu ra. Các dependency được cài từ wheel nội bộ do môi trường không có internet. Điều này cho phép triển khai suy luận với dữ liệu đã gắn sẵn nhưng cũng tạo phụ thuộc vào phiên bản Python và GPU runtime. Các bản strict port và importfix xử lý một phần vấn đề môi trường, chưa có run mới đủ bằng chứng để xác nhận tái lập kết quả.
+
+Để hoàn thiện báo cáo, cần pin mã nguồn theo hash, ghi lại cấu hình thực tế, kiểm tra schema đầu ra và lưu submission ID cùng file hash. Thành tích top 5\% do sinh viên trao đổi cần được đối chiếu với final leaderboard trước khi ghi rank hoặc percentile cụ thể. Bản hiện tại không gán mốc 83 cho một submission hoặc khẳng định thứ hạng từ nhãn notebook.

@@ -1,0 +1,12 @@
+# Generated report and QA artifacts
+paper/build/
+paper/build-test/
+paper/qa/
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+
+# Older superseded draft
+/report/
+/HANDOFF.md

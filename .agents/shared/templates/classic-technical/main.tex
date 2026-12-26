@@ -1,0 +1,76 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[left=30mm,right=20mm,top=20mm,bottom=20mm,headheight=16pt,headsep=5mm,footskip=10mm]{geometry}
+\usepackage{setspace,fancyhdr}
+\usepackage[fontsize=13pt]{scrextend}
+\usepackage{fontspec}
+\usepackage{amsmath,graphicx,booktabs,tabularx}
+\usepackage{caption}
+\usepackage{indentfirst}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình ảnh}
+\renewcommand{\listtablename}{Danh mục bảng biểu}
+\input{metadata}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Latin Modern Roman}}
+\renewcommand{\chaptername}{Chương}
+\onehalfspacing
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize \Course}
+\fancyhead[R]{\footnotesize \ShortTitle}
+\fancyfoot[L]{\small \Group}
+\fancyfoot[R]{\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{\footnotesize \Course}
+  \fancyhead[R]{\footnotesize \ShortTitle}
+  \fancyfoot[L]{\small \Group}
+  \fancyfoot[R]{\thepage}
+}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\InputIfFileExists{layout.tex}{}{}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\\
+\Faculty\par
+\vspace{2cm}
+{\Large\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\par}
+\Course\par\vspace{2cm}
+{\LARGE\bfseries \ReportTitle\par}
+\vfill
+GVHD: \Instructor\\
+\Author\\
+\Group\par\vfill
+TP. Hồ Chí Minh, \ReportDate
+\end{titlepage}
+\setcounter{page}{1}
+\cleardoublepage
+\thispagestyle{empty}
+\begin{center}\Large\bfseries NHẬN XÉT CỦA GIẢNG VIÊN\end{center}
+\vspace{1cm}
+\newcount\reviewline
+\reviewline=0
+\loop\ifnum\reviewline<16
+\noindent\dotfill\par\vspace{4mm}
+\advance\reviewline by1
+\repeat
+\clearpage
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Tóm tắt nội dung}
+\addcontentsline{toc}{chapter}{Tóm tắt nội dung}
+\input{sections/abstract}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\input{sections/body}
+\input{sections/references}
+\end{document}

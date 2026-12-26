@@ -1,0 +1,8 @@
+\section{Giới thiệu}
+RNA không chỉ đóng vai trò truyền tải thông tin di truyền mà còn tham gia nhiều quá trình điều hòa và xúc tác sinh học. Cấu trúc không gian của phân tử phản ánh cách các nucleotide tương tác với nhau, vì vậy xác định hình học ba chiều là một bước quan trọng để nghiên cứu chức năng. Tuy nhiên, thông tin về trình tự không trực tiếp cung cấp vị trí của từng nguyên tử trong không gian. Các cấu dạng có thể thay đổi theo điều kiện và trạng thái của phân tử.
+
+Cuộc thi Stanford RNA 3D Folding Part 2 \cite{kaggle} đặt ra nhiệm vụ dự đoán tọa độ đại diện của từng nucleotide từ trình tự đầu vào. Khác với hồi quy độc lập từng biến, bài toán yêu cầu đồng thời bảo toàn thứ tự residue, quan hệ khoảng cách và sự nhất quán của toàn bộ chuỗi. Tọa độ tuyệt đối không phải là đại lượng duy nhất có ý nghĩa: hai cấu trúc có thể tương đương về hình dạng sau phép quay và tịnh tiến.
+
+Hướng tiếp cận dựa trên cấu trúc mẫu (template-based modeling, TBM) tận dụng các phân tử đã biết cấu trúc; phương pháp này phụ thuộc vào độ tương đồng của mẫu với chuỗi đích. Mô hình học sâu đã huấn luyện trước như Protenix \cite{protenix} cung cấp một nguồn dự đoán khác khi ngân hàng mẫu không đủ mạnh. Kết hợp hai nguồn cho phép thiết kế hệ thống suy luận thích nghi theo từng target, thay vì áp dụng cùng một mức chi phí tính toán cho mọi chuỗi.
+
+Phạm vi đồ án là khảo sát và tích hợp pipeline Python trong repository \cite{repo}, không phải huấn luyện lại Protenix. Báo cáo bám theo quy trình máy học: phát biểu bài toán, phân tích dữ liệu, tiền xử lý, xây dựng phương pháp, đánh giá và triển khai batch inference. Phần mô tả phân biệt rõ notebook tham khảo \cite{refnb}, các biến thể được lưu trong repository và bằng chứng chạy thực tế.

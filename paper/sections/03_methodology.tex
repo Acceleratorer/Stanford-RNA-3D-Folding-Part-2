@@ -1,0 +1,85 @@
+\section{Phương pháp và lộ trình}
+\subsection{Tổng quan kiến trúc}
+Hình~\ref{fig:pipeline} mô tả luồng thực thi của notebook 0.448, không ghép những cải tiến chỉ có trong biến thể khác. Ngân hàng cấu trúc được xây dựng trước, sau đó TBM thực hiện tìm kiếm và chuyển giao tọa độ. Nếu số ứng viên từ mẫu chưa đủ ngân sách nội bộ, các chuỗi được đưa vào hàng đợi Protenix. Mô hình học sâu chỉ được khởi tạo một lần cho hàng đợi. Các dự đoán được tổng hợp theo thứ tự TBM trước, Protenix sau; nếu vẫn thiếu, bộ sinh hình học dự phòng được gọi.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=7mm and 12mm,box/.style={draw=black!65,rounded corners=1.5pt,align=center,font=\small,minimum height=9mm,text width=43mm,fill=black!3},arr/.style={-{Stealth[length=2mm]},thick,draw=black!70}]
+\node[box] (input) {Trình tự RNA\\test};
+\node[box,right=of input] (bank) {Train + validation\\ngân hàng cấu trúc};
+\node[box,below=of input] (retrieval) {Căn chỉnh trình tự\\lọc và xếp hạng mẫu};
+\node[box,below=of retrieval] (tbm) {TBM: chuyển tọa độ\\và hiệu chỉnh hình học};
+\node[box,right=of tbm] (ptx) {Protenix: phần còn thiếu\\chunking và Kabsch};
+\node[box,below=of tbm] (merge) {Ghép TBM + Protenix\\bổ sung de novo nếu thiếu};
+\node[box,below=of merge] (out) {CSV: 10 ứng viên nội bộ\\(log: 33 cột)};
+\draw[arr] (input)--(retrieval);\draw[arr] (bank.south) |- (retrieval.east);\draw[arr] (retrieval)--(tbm);\draw[arr] (tbm)--node[above,font=\scriptsize]{thiếu slot}(ptx);\draw[arr] (tbm)--(merge);\draw[arr] (ptx.south)|-(merge.east);\draw[arr] (merge)--(out);
+\end{tikzpicture}
+\caption{Sơ đồ luồng thực thi của notebook 0.448, dựng từ mã nguồn. Đầu ra nội bộ cần đối chiếu với yêu cầu năm ứng viên của cuộc thi.}\label{fig:pipeline}
+\end{figure}
+\subsection{Template-Based Modeling}
+Tìm kiếm cấu trúc mẫu sử dụng Biopython \cite{biopython}. Với trình tự đích $s$ và trình tự mẫu $t$, độ lệch tương đối về chiều dài được định nghĩa là
+\begin{equation}
+r_L=\frac{|L_s-L_t|}{\max(L_s,L_t)}.
+\end{equation}
+Notebook 0.448 bỏ qua mẫu khi $r_L>0{,}3$ hoặc không có tọa độ. Đối với mỗi mẫu còn lại, thuật toán lấy một alignment và tính hai đại lượng:
+\begin{equation}
+q(s,t)=\frac{A(s,t)}{2\min(L_s,L_t)},\qquad
+p(s,t)=100\frac{n_{\mathrm{identical}}}{L_s},
+\end{equation}
+trong đó $A(s,t)$ là điểm căn chỉnh và $n_{\mathrm{identical}}$ là số vị trí giống nhau trong các khối được căn chỉnh. Lưu ý mẫu số của identity là chiều dài chuỗi đích, không phải tổng số cột alignment. Danh sách được sắp theo $q$, giữ tối đa 30 mẫu. TBM dùng ngưỡng mặc định $q\geq0$ và $p\geq50\%$. Đây là ngưỡng heuristic, không phải xác suất cấu trúc đúng. Một chi tiết cần kiểm thử là vòng lặp dừng khi gặp mẫu không đạt một trong hai ngưỡng; vì danh sách chỉ được sắp theo $q$, một mẫu sau đó có thể vẫn đạt ngưỡng identity.
+
+Hàm chuyển giao tọa độ ánh xạ các đoạn tương ứng trong alignment sang chuỗi đích. Với residue nằm giữa hai điểm đã biết ở chỉ số $a$ và $b$, phép nội suy tuyến tính được thực hiện bằng
+\begin{equation}
+\widehat x_i=(1-w)x_a+w x_b,\qquad w=\frac{i-a}{b-a}.
+\end{equation}
+Nếu chỉ có một đầu mút, notebook sử dụng dịch chuyển đơn giản theo trục $x$; nếu chưa có điểm nào, tọa độ khởi tạo được đặt theo chỉ số. Cách xử lý này bảo đảm hình dạng mảng, nhưng không mô hình hóa đầy đủ hình học RNA tại đoạn chèn. Các residue thiếu hoặc tọa độ bất thường cần được kiểm tra bằng mặt nạ hợp lệ trước khi đánh giá.
+
+Để tăng khác biệt giữa các ứng viên, mã nguồn có các phép nhiễu tọa độ, xoay đoạn quanh bản lề, dịch chuyển chain và biến dạng trơn. Những phép này tạo các giả thuyết cấu trúc khác nhau, không tương đương với huấn luyện các base learner độc lập theo bagging. Mỗi mẫu được dùng không quá một lần trong vòng lặp TBM của biến thể 0.448.
+\subsection{Suy luận Protenix}
+Protenix là hệ thống dự đoán cấu trúc sinh phân tử phát triển theo hướng tái hiện kiến trúc AlphaFold 3 \cite{protenix}. Trong đồ án, Protenix được dùng như một mô hình đã huấn luyện trước. Notebook thiết lập checkpoint \code{protenix\_base\_20250630\_v1.0.0}; các tệp trọng số và dữ liệu hỗ trợ phải có trong môi trường suy luận. Không có bằng chứng về việc huấn luyện hoặc fine-tuning checkpoint này bởi tác giả đồ án.
+
+Đầu vào hàng đợi được chuyển sang JSON chứa tên và trình tự RNA. Runner tạo mẫu tọa độ bằng quá trình suy luận của mô hình; số lượng mẫu yêu cầu được xác định từ số slot còn thiếu sau TBM. Sau khi nhận tensor tọa độ, notebook chuyển dữ liệu sang CPU và chọn atom đại diện bằng mặt nạ feature. Khi chỉ số atom phải suy ra từ số lượng token, cần kiểm chứng ánh xạ bằng tên atom và residue. Mã còn kiểm tra trường hợp tọa độ suy biến và có nhánh padding; việc padding về đúng kích thước không bảo đảm các tọa độ được gán đúng residue.
+
+Các chuỗi dài hơn 512 nucleotide được chia thành các đoạn với độ chồng lấn mặc định 128 nucleotide. Thay vì khởi tạo mô hình nhiều lần, danh sách task được chuẩn bị trước và runner xử lý tuần tự trong một phiên suy luận. Cách triển khai giảm chi phí khởi tạo, nhưng chunking có thể mất thông tin tương tác ở khoảng cách dài và gây sai lệch ở biên ghép.
+\subsection{Kabsch alignment và hiệu chỉnh hình học}
+Giả sử hai tập điểm tương ứng trong vùng chồng lấn là $P,Q\in\mathbb R^{m\times3}$, với các hàng lần lượt là $p_i^\top,q_i^\top$. Phép căn chỉnh cứng tìm ma trận quay $R\in SO(3)$ và vector tịnh tiến $t$ sao cho
+\begin{equation}
+\min_{R,t}\sum_{i=1}^m\|Rp_i+t-q_i\|_2^2,\qquad R^\top R=I,\quad\det(R)=1.
+\end{equation}
+Theo thuật toán Kabsch \cite{kabsch}, đặt $H=(P-\bar P)^\top(Q-\bar Q)$ và phân rã $H=U\Sigma V^\top$. Khi đó
+\begin{equation}
+D=\operatorname{diag}(1,1,\det(VU^\top)),\qquad R=VDU^\top,\quad t=\bar q-R\bar p.
+\end{equation}
+Hiệu chỉnh dấu định thức loại trừ phản xạ. Kabsch được áp dụng để đưa đoạn kế tiếp vào hệ tọa độ của đoạn trước, sau đó ghép vùng overlap. Cần đủ điểm tương ứng không suy biến để phép quay có ý nghĩa; căn chỉnh cứng không thể sửa các khác biệt biến dạng nội tại giữa hai đoạn.
+
+Notebook 0.448 còn dùng hàm \code{adaptive\_rna\_constraints} với hai lượt mặc định. Hàm khuyến khích khoảng cách C1$'$ liên tiếp gần 5,95~\angstrom{}, khoảng cách cách hai residue gần 10,2~\angstrom{}, làm trơn Laplacian và đẩy các điểm không liền kề quá gần nhau. Các tham số này là mục tiêu hình học mềm trong code, không phải định luật áp dụng chính xác cho mọi RNA. Cường độ điều chỉnh phụ thuộc điểm tin cậy $c$:
+\begin{equation}
+\alpha=\max\{0{,}75(1-\min(c,0{,}97)),\ 0{,}02\}.
+\end{equation}
+Các phép điều chỉnh được thực hiện theo từng segment để hạn chế việc áp khoảng cách liên tiếp qua ranh giới chain. Phương pháp chỉ xét tọa độ đại diện, do đó không thể bảo đảm tương tác base-pair, stereochemistry hoặc năng lượng phân tử hợp lý.
+\subsection{Routing và đa dạng ứng viên}
+Trong biến thể 0.448, routing dựa vào số ứng viên TBM sau khi lọc. Gọi $b_j$ là số ứng viên TBM cho target $j$, ngân sách nội bộ là 10 và số slot còn thiếu là $10-b_j$. Log cho thấy cách phân bổ này khác nhau theo từng target. Các biến thể Handup và Conservative Rescue sử dụng ngân sách mặc định năm ứng viên và thêm các hàm chấm điểm, lựa chọn theo độ tin cậy và tính đa dạng. Không nên mô tả chúng như một phần của execution path 0.448.
+
+Một hướng của Conservative Rescue là căn chỉnh các mẫu về cùng hệ tọa độ trước khi kết hợp; support mask chỉ ra residue nào có bằng chứng chuyển giao trực tiếp từ template. Các ứng viên consensus hoặc patchwork có thể khai thác vùng mà các mẫu bổ trợ nhau, song sai lệch tại biên chuyển mẫu vẫn cần được kiểm soát. Heuristic lựa chọn không phải một mô hình phân loại được huấn luyện; chất lượng dự đoán và độ đa dạng phải được đo độc lập để biết việc bổ sung ứng viên thực sự có ích.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+Tham số mặc định trong source & 0.448 & Handup & Rescue v5\\\midrule
+Seed & 42 & 42 & 42\\
+Độ dài chunk & 512 & 512 & 512\\
+Overlap & 128 & 128 & 128\\
+Ngân sách ứng viên & 10 & 5 & 5\\
+Ngưỡng template-only confidence & -- & 0,78 & 0,83\\
+Ngưỡng strong confidence & -- & 0,65 & 0,70\\
+Ngưỡng weak confidence & -- & 0,50 & 0,45\\\bottomrule
+\end{tabularx}\caption{So sánh cấu hình mặc định đọc từ mã nguồn; không khẳng định mọi run sử dụng các giá trị này.}\label{tab:config}
+\end{table}
+\subsection{Lộ trình phát triển và phạm vi kế thừa}
+Các notebook trong repository là các nhánh thực nghiệm; thứ tự điểm không chứng minh thứ tự phát triển. Notebook 0.448 dẫn nguồn notebook public của llkh0a \cite{refnb}; bản reference lưu trong repository cũng có các link nguồn kế thừa khác. Vì vậy, đóng góp được trình bày ở cấp độ tích hợp và cải tiến biến thể, không nhận công phát minh Protenix, Kabsch hoặc toàn bộ solver upstream.
+\begin{table}[H]\centering\small
+\begin{tabularx}{\linewidth}{@{}p{33mm}XX@{}}\toprule
+Artifact & Đặc điểm quan sát & Câu hỏi kỹ thuật\\\midrule
+Reference & TBM + pretrained Protenix; overlap mặc định 64 & Baseline kế thừa, nguồn để đối chiếu.\\
+0.448 & 10 slot, overlap 128, TBM và Protenix & Cần xác nhận định dạng thực tế nộp chấm.\\
+Handup 0.420 & Routing theo quality, lựa chọn năm ứng viên & Đo lợi ích của chọn lọc và diversity.\\
+Rescue v5 0.421 & Consensus, patchwork, rescue search & Đo chất lượng ở target có mẫu yếu.\\
+Strict port / importfix & Port cấu hình 0.448, thay đổi khâu tìm runtime & Cần kiểm tra run mới, không dùng output kế thừa làm bằng chứng.\\\bottomrule
+\end{tabularx}\caption{Các nhánh được lưu trong repository; nhãn số chưa được xác minh bằng submission receipt.}\label{tab:lineage}
+\end{table}
